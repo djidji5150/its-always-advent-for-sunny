@@ -16,4 +16,10 @@
 // 25 December is already the Harry Potter door. Add the feast here when you know it.
 // image is optional: a file in images/, or an https link.
 
-window.RECIPES = {};
+window.RECIPES = {
+  "2026-12-06": {
+    title: "Khachapuri",
+    image: "images/khachapuri.jpg",
+    imageAlt: "Khachapuri"
+  }
+};
