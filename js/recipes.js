@@ -18,8 +18,8 @@
 
 window.RECIPES = {
   "2026-12-06": {
-    title: "Khachapuri",
-    image: "images/khachapuri.jpg",
-    imageAlt: "Khachapuri"
+    title: "Burgers",
+    image: "images/burgers.jpg",
+    imageAlt: "Burgers"
   }
 };
