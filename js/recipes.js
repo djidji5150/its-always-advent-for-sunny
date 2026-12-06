@@ -21,5 +21,10 @@ window.RECIPES = {
     title: "Burgers",
     image: "images/burgers.jpg",
     imageAlt: "Burgers"
+  },
+  "2026-12-07": {
+    title: "Shakshuka",
+    image: "images/shakshuka.jpg",
+    imageAlt: "Shakshuka"
   }
 };
