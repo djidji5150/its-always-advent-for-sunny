@@ -2,6 +2,7 @@
   "use strict";
 
   var SESSION_KEY = "sunny-session";
+  var RATING_KEY = "sunny-ratings";
   var CATCH_LEGACY_KEY = "sunny-catch";
   var CATCH_CLAIMED_KEY = "sunny-catch-claimed";
   var HIGHSCORE_KEY = "sunny-highscores";
@@ -539,6 +540,113 @@
       .filter(Boolean);
   }
 
+  function readRatings() {
+    try {
+      var data = JSON.parse(localStorage.getItem(RATING_KEY) || "{}");
+      if (!data || typeof data !== "object" || Array.isArray(data)) return {};
+      return data;
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function ratingFor(date, username) {
+    var day = readRatings()[date];
+    if (!day || typeof day !== "object") return null;
+    if (!Object.prototype.hasOwnProperty.call(day, username)) return null;
+    var score = Number(day[username]);
+    if (!isFinite(score)) return null;
+    score = Math.round(score);
+    if (score < 0 || score > 10) return null;
+    return score;
+  }
+
+  function saveRating(date, username, score) {
+    if (!username || !Object.prototype.hasOwnProperty.call(PASSWORD_SHA256, username)) return;
+    if (score < 0 || score > 10) return;
+    var all = readRatings();
+    if (!all[date] || typeof all[date] !== "object" || Array.isArray(all[date])) all[date] = {};
+    all[date][username] = score;
+    try {
+      localStorage.setItem(RATING_KEY, JSON.stringify(all));
+    } catch (err) {}
+  }
+
+  function paintRateTrack(track, score) {
+    track.querySelectorAll(".rate-step").forEach(function (step) {
+      var n = Number(step.dataset.value);
+      step.classList.toggle("is-on", score != null && n <= score);
+    });
+  }
+
+  function buildRate(date, name, title, editable) {
+    var score = ratingFor(date, name);
+    var block = el("div", editable ? "rate" : "rate rate--locked");
+    var head = el("div", "rate-head");
+    var who = el("span", "rate-name", name);
+    if (editable) who.appendChild(el("span", "rate-you", "You"));
+    head.appendChild(who);
+    var figure = el("span", "rate-score", score == null ? "—" : String(score));
+    head.appendChild(figure);
+    block.appendChild(head);
+
+    var track = el("div", "rate-track");
+    if (editable) {
+      track.setAttribute("role", "radiogroup");
+      track.setAttribute("aria-label", "Rate " + title + " from 0 to 10");
+    } else {
+      track.setAttribute("aria-hidden", "true");
+      block.setAttribute(
+        "aria-label",
+        score == null ? name + " has not rated this yet" : name + " rated this " + score + " out of 10"
+      );
+    }
+
+    for (var n = 0; n <= 10; n += 1) {
+      var step = el(editable ? "label" : "span", "rate-step");
+      step.dataset.value = String(n);
+      if (editable) {
+        var input = document.createElement("input");
+        input.type = "radio";
+        input.name = "rate-" + date;
+        input.value = String(n);
+        input.setAttribute("aria-label", String(n));
+        if (score === n) input.checked = true;
+        input.addEventListener("change", function () {
+          var picked = Number(this.value);
+          saveRating(date, name, picked);
+          figure.textContent = String(picked);
+          paintRateTrack(track, picked);
+        });
+        step.appendChild(input);
+      } else {
+        step.appendChild(el("span", "rate-fill"));
+      }
+      track.appendChild(step);
+    }
+    paintRateTrack(track, score);
+    block.appendChild(track);
+
+    var scale = el("div", "rate-scale");
+    scale.setAttribute("aria-hidden", "true");
+    scale.appendChild(el("span", "", "0"));
+    scale.appendChild(el("span", "", "10"));
+    block.appendChild(scale);
+    return block;
+  }
+
+  function appendRating(card, date, title) {
+    var username = currentUser();
+    var box = el("section", "ratings");
+    box.appendChild(el("h3", "section-label", "Rating"));
+    if (username) box.appendChild(buildRate(date, username, title, true));
+    Object.keys(PASSWORD_SHA256).forEach(function (name) {
+      if (name === username) return;
+      box.appendChild(buildRate(date, name, title, false));
+    });
+    card.appendChild(box);
+  }
+
   function safeImage(src) {
     if (typeof src !== "string") return "";
     var trimmed = src.trim();
@@ -604,6 +712,8 @@
       });
       card.appendChild(image);
     }
+
+    appendRating(card, date, recipe.title.trim());
 
     if (typeof recipe.note === "string" && recipe.note.trim()) {
       card.appendChild(el("p", "note", recipe.note.trim()));
