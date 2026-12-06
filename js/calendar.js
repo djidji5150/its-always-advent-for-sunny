@@ -256,7 +256,7 @@
 
   var TZ = "Europe/Sarajevo";
   var YEAR = 2026;
-  var FIRST_DAY = 6;
+  var FIRST_DAY = 5;
   var LAST_DAY = 30;
   var UNLOCK_HOUR = 8;
   var MAGIC_DAY = YEAR + "-12-25";

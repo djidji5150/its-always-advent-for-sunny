@@ -17,6 +17,11 @@
 // image is optional: a file in images/, or an https link.
 
 window.RECIPES = {
+  "2026-12-05": {
+    title: "Khachapuri",
+    image: "images/khachapuri.jpg",
+    imageAlt: "Khachapuri"
+  },
   "2026-12-06": {
     title: "Burgers",
     image: "images/burgers.jpg",

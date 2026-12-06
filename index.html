@@ -6,13 +6,13 @@
     <title>It's Always Advent for Sunny</title>
     <meta
       name="description"
-      content="A home-cooked advent calendar for Sunčica. One new meal each morning, from 6 to 30 December."
+      content="A home-cooked advent calendar for Sunčica. One new meal each morning, from 5 to 30 December."
     />
     <meta name="theme-color" content="#14211c" />
     <meta property="og:title" content="It's Always Advent for Sunny" />
     <meta
       property="og:description"
-      content="A home-cooked advent calendar for Sunčica. One new meal each morning, from 6 to 30 December."
+      content="A home-cooked advent calendar for Sunčica. One new meal each morning, from 5 to 30 December."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://djidji5150.github.io/its-always-advent-for-sunny/" />
@@ -42,9 +42,9 @@
         var params = new URLSearchParams(location.search);
         var preview = params.get("preview");
         var dated = /^\d{4}-\d{2}-\d{2}$/.test(preview || "");
-        var begun = Date.now() >= Date.parse("2026-12-06T07:00:00.000Z");
-        if (preview === "open" || (dated && preview >= "2026-12-06")) begun = true;
-        if (dated && preview < "2026-12-06") begun = false;
+        var begun = Date.now() >= Date.parse("2026-12-05T07:00:00.000Z");
+        if (preview === "open" || (dated && preview >= "2026-12-05")) begun = true;
+        if (dated && preview < "2026-12-05") begun = false;
         window.leaveLoader = function () {
           var loader = document.getElementById("loader");
           if (loader) {
@@ -134,7 +134,7 @@
         </div>
         <p class="loader-title">Advent begins in</p>
         <p class="loader-count" id="loader-count"></p>
-        <p class="loader-when" id="loader-when">Sunday 6 December at 8:00</p>
+        <p class="loader-when" id="loader-when">Saturday 5 December at 8:00</p>
         <button type="button" class="loader-enter" id="loader-enter" onclick="leaveLoader()">Come in</button>
       </div>
     </div>
@@ -176,7 +176,7 @@
         <p class="eyebrow">December 2026 · for Sunčica</p>
         <h1>It's Always <em>Advent</em> for Sunny</h1>
         <p class="lede">
-          Twenty-five mornings, twenty-five home cooked meals. A new door at 8, from the 6th through the 30th.
+          Twenty-six mornings, twenty-six home cooked meals. A new door at 8, from the 5th through the 30th.
         </p>
         <p class="status" id="status"></p>
         <p class="preview-banner" id="preview-banner" hidden></p>
@@ -208,7 +208,7 @@
     <dialog class="waiting" id="waiting" aria-labelledby="waiting-title">
       <div class="waiting-card">
         <div class="card-top">
-          <p class="kicker">Until the 6th of December</p>
+          <p class="kicker">Until the 5th of December</p>
           <button type="button" class="close" id="waiting-close">Close</button>
         </div>
         <h2 id="waiting-title">While you wait</h2>
@@ -288,7 +288,7 @@
     <noscript>
       <p class="noscript">This calendar needs JavaScript so the doors know what time it is.</p>
     </noscript>
-    <script src="js/recipes.js?v=shakshuka"></script>
-    <script src="js/calendar.js?v=highscores"></script>
+    <script src="js/recipes.js?v=khachapuri"></script>
+    <script src="js/calendar.js?v=khachapuri"></script>
   </body>
 </html>
