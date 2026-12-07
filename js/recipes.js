@@ -33,8 +33,8 @@ window.RECIPES = {
     imageAlt: "Shakshuka"
   },
   "2026-12-08": {
-    title: "Steaks and mashed potatoes",
-    image: "images/steaks-mash.jpg",
-    imageAlt: "Steaks and mashed potatoes"
+    title: "Steaks and baked sweet potatoes",
+    image: "images/steaks-sweet-potato.jpg",
+    imageAlt: "Steaks and baked sweet potatoes"
   }
 };
