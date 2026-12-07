@@ -31,5 +31,10 @@ window.RECIPES = {
     title: "Shakshuka",
     image: "images/shakshuka.jpg",
     imageAlt: "Shakshuka"
+  },
+  "2026-12-08": {
+    title: "Steaks and mashed potatoes",
+    image: "images/steaks-mash.jpg",
+    imageAlt: "Steaks and mashed potatoes"
   }
 };
