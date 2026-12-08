@@ -34,7 +34,7 @@ window.RECIPES = {
   },
   "2026-12-08": {
     title: "Steaks and baked sweet potatoes",
-    image: "images/steaks-plate.jpg",
+    image: "images/steaks-sweet.jpg",
     imageAlt: "Steaks and baked sweet potatoes"
   }
 };
