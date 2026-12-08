@@ -19,22 +19,22 @@
 window.RECIPES = {
   "2026-12-05": {
     title: "Khachapuri",
-    image: "images/khachapuri.jpg",
+    image: "images/khachapuri-plate.jpg",
     imageAlt: "Khachapuri"
   },
   "2026-12-06": {
     title: "Burgers",
-    image: "images/burgers.jpg",
+    image: "images/burgers-plate.jpg",
     imageAlt: "Burgers"
   },
   "2026-12-07": {
     title: "Shakshuka",
-    image: "images/shakshuka.jpg",
+    image: "images/shakshuka-pan.jpg",
     imageAlt: "Shakshuka"
   },
   "2026-12-08": {
     title: "Steaks and baked sweet potatoes",
-    image: "images/steaks-sweet-potato.jpg",
+    image: "images/steaks-plate.jpg",
     imageAlt: "Steaks and baked sweet potatoes"
   }
 };
