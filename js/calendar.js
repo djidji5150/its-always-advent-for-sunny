@@ -902,9 +902,10 @@
   window.addEventListener("scroll", onWaitingScroll, { passive: true });
 
   var loader = document.getElementById("loader");
+  var loaderTitle = document.querySelector(".loader-title");
   var loaderCount = document.getElementById("loader-count");
   var loaderWhen = document.getElementById("loader-when");
-  var loaderGone = !loader || loader.hidden || document.documentElement.classList.contains("advent-open");
+  var loaderGone = !loader || loader.hidden;
 
   function endLoader() {
     if (loaderGone) return;
@@ -916,12 +917,13 @@
   function paintLoader(now) {
     if (loaderGone || !loader || loader.hidden) return;
     var firstUnlock = zonedDateTime(dates[0], UNLOCK_HOUR);
-    if (now.getTime() >= firstUnlock.getTime()) {
-      endLoader();
-      return;
-    }
-    if (loaderWhen) loaderWhen.textContent = formatWhen(dates[0]) + " at 8:00";
-    if (loaderCount) loaderCount.textContent = formatDistance(firstUnlock.getTime() - now.getTime());
+    var waiting = now.getTime() < firstUnlock.getTime();
+    if (loaderTitle) loaderTitle.hidden = !waiting;
+    if (loaderCount) loaderCount.hidden = !waiting;
+    if (loaderWhen) loaderWhen.hidden = !waiting;
+    if (!waiting) return;
+    loaderWhen.textContent = formatWhen(dates[0]) + " at 8:00";
+    loaderCount.textContent = formatDistance(firstUnlock.getTime() - now.getTime());
   }
 
   var player = currentUser();

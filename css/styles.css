@@ -175,8 +175,7 @@ html.is-signed-in .sign-out { display: inline-flex; }
   transition: opacity 0.45s ease;
 }
 
-.loader[hidden],
-html.advent-open .loader { display: none !important; }
+.loader[hidden] { display: none !important; }
 
 .loader-card { width: min(46rem, 100%); }
 

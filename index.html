@@ -29,7 +29,7 @@
       html.is-signed-in .sign-out { display: inline-block; }
       html.is-locked { overflow: hidden; }
     </style>
-    <link rel="stylesheet" href="css/styles.css?v=photofull" />
+    <link rel="stylesheet" href="css/styles.css?v=gameon" />
     <script>
       (function () {
         try {
@@ -39,12 +39,6 @@
             document.documentElement.classList.add("is-signed-in");
           }
         } catch (err) {}
-        var params = new URLSearchParams(location.search);
-        var preview = params.get("preview");
-        var dated = /^\d{4}-\d{2}-\d{2}$/.test(preview || "");
-        var begun = Date.now() >= Date.parse("2026-12-05T07:00:00.000Z");
-        if (preview === "open" || (dated && preview >= "2026-12-05")) begun = true;
-        if (dated && preview < "2026-12-05") begun = false;
         window.leaveLoader = function () {
           var loader = document.getElementById("loader");
           if (loader) {
@@ -53,10 +47,6 @@
           }
           document.documentElement.classList.remove("is-loading");
         };
-        if (begun) {
-          document.documentElement.classList.add("advent-open");
-          window.leaveLoader();
-        }
       })();
     </script>
   </head>
@@ -289,6 +279,6 @@
       <p class="noscript">This calendar needs JavaScript so the doors know what time it is.</p>
     </noscript>
     <script src="js/recipes.js?v=plates"></script>
-    <script src="js/calendar.js?v=ratings"></script>
+    <script src="js/calendar.js?v=gameon"></script>
   </body>
 </html>
