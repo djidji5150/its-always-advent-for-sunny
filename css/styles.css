@@ -222,6 +222,43 @@ html.is-signed-in .sign-out { display: inline-flex; }
 
 .scores--home { margin: 16px auto 0; }
 
+.average {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 0.95rem;
+}
+
+.average[hidden] { display: none !important; }
+
+.average-kicker {
+  margin: 0;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--gold-deep);
+}
+
+.average-score {
+  font-family: Fraunces, Palatino, serif;
+  font-size: 1.8rem;
+  font-weight: 560;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.average--home {
+  width: min(16rem, 100%);
+  margin: 14px auto 0;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.average--home .average-kicker { color: #f3d7a1; }
+.average--home .average-score { color: #f0d394; font-size: 1.7rem; }
+
 .scores-kicker {
   margin: 0;
   text-align: center;

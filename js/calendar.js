@@ -369,6 +369,7 @@
         list.appendChild(item);
       });
     });
+    paintAverage();
   }
 
   function sha256Hex(text) {
@@ -782,9 +783,47 @@
     if (!board.ratings[date]) board.ratings[date] = {};
     board.ratings[date][username] = score;
     cacheBoard(board);
+    paintAverage();
     publishChange(function (next) {
       if (!next.ratings[date]) next.ratings[date] = {};
       next.ratings[date][username] = score;
+    });
+  }
+
+  function reviewStats() {
+    var total = 0;
+    var count = 0;
+    Object.keys(board.ratings).forEach(function (date) {
+      var day = board.ratings[date];
+      if (!day || typeof day !== "object") return;
+      Object.keys(PASSWORD_SHA256).forEach(function (name) {
+        if (!Object.prototype.hasOwnProperty.call(day, name)) return;
+        var score = cleanScore(day[name]);
+        if (score == null) return;
+        total += score;
+        count += 1;
+      });
+    });
+    if (!count) return null;
+    return { average: total / count, count: count };
+  }
+
+  function formatAverage(value) {
+    if (value == null) return "—";
+    return String(Math.round(value * 10) / 10);
+  }
+
+  function paintAverage() {
+    var stats = reviewStats();
+    var text = formatAverage(stats && stats.average);
+    var label = stats
+      ? "Average score " + text + " from " + stats.count + (stats.count === 1 ? " review" : " reviews")
+      : "No reviews yet";
+    document.querySelectorAll(".average").forEach(function (block) {
+      var figure = block.querySelector(".average-score");
+      if (figure) figure.textContent = text;
+      block.setAttribute("aria-label", label);
+      if (block.classList.contains("average--home")) block.hidden = !stats;
     });
   }
 
@@ -808,6 +847,7 @@
         );
       }
     });
+    paintAverage();
   }
 
   function paintRateTrack(track, score) {
