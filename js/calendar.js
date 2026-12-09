@@ -29,42 +29,252 @@
     return Math.floor(number);
   }
 
-  function readHighscores() {
-    try {
-      var stored = JSON.parse(localStorage.getItem(HIGHSCORE_KEY) || "[]");
-      if (!Array.isArray(stored)) return [];
-      var bestByName = {};
-      stored.forEach(function (row) {
-        if (!row || typeof row.name !== "string") return;
-        if (!Object.prototype.hasOwnProperty.call(PASSWORD_SHA256, row.name)) return;
+  var BOARD_URL = "https://jsonstorage.com/92CfufSB6xH5ud";
+  var BOARD_KEY = "aS2z-UO7ZMQP7KbhR35P9_S4SpCoL5L-";
+  var board = { ratings: {}, highscores: [], catch: {} };
+  var boardPush = Promise.resolve();
+  var pushDepth = 0;
+  var catchStarted = false;
+
+  function knownUser(name) {
+    return typeof name === "string" && Object.prototype.hasOwnProperty.call(PASSWORD_SHA256, name);
+  }
+
+  function cleanScore(value) {
+    var score = Math.round(Number(value));
+    if (!isFinite(score) || score < 0 || score > 10) return null;
+    return score;
+  }
+
+  function cleanCatch(value) {
+    if (!value || typeof value !== "object") return null;
+    var best = wholeBest(value.best);
+    var score = wholeBest(value.score);
+    var lives = Number(value.lives);
+    if (!(lives >= 0 && lives <= 9)) lives = 9;
+    if (score > best) best = score;
+    return { best: best, score: score, lives: lives };
+  }
+
+  function sortByName(rows) {
+    return rows.slice().sort(function (a, b) {
+      if (a.name < b.name) return -1;
+      if (a.name > b.name) return 1;
+      return 0;
+    });
+  }
+
+  function cleanBoard(raw) {
+    var next = { ratings: {}, highscores: [], catch: {} };
+    if (!raw || typeof raw !== "object") return next;
+    var ratings = raw.ratings;
+    if (ratings && typeof ratings === "object" && !Array.isArray(ratings)) {
+      Object.keys(ratings).forEach(function (date) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+        var day = ratings[date];
+        if (!day || typeof day !== "object" || Array.isArray(day)) return;
+        var cleanDay = {};
+        Object.keys(PASSWORD_SHA256).forEach(function (name) {
+          if (!Object.prototype.hasOwnProperty.call(day, name)) return;
+          var score = cleanScore(day[name]);
+          if (score == null) return;
+          cleanDay[name] = score;
+        });
+        if (Object.keys(cleanDay).length) next.ratings[date] = cleanDay;
+      });
+    }
+    var bestByName = {};
+    if (Array.isArray(raw.highscores)) {
+      raw.highscores.forEach(function (row) {
+        if (!row || !knownUser(row.name)) return;
         var best = wholeBest(row.best);
         if (!Object.prototype.hasOwnProperty.call(bestByName, row.name) || best > bestByName[row.name]) {
           bestByName[row.name] = best;
         }
       });
-      return Object.keys(bestByName).map(function (name) {
-        return { name: name, best: bestByName[name] };
-      });
-    } catch (err) {
-      return [];
     }
+    next.highscores = sortByName(Object.keys(bestByName).map(function (name) {
+      return { name: name, best: bestByName[name] };
+    }));
+    var caught = raw.catch;
+    if (caught && typeof caught === "object" && !Array.isArray(caught)) {
+      Object.keys(PASSWORD_SHA256).forEach(function (name) {
+        var saved = cleanCatch(caught[name]);
+        if (saved) next.catch[name] = saved;
+      });
+    }
+    return next;
   }
 
-  function writeHighscores(rows) {
+  function boardFromLocal() {
+    var ratings = {};
+    var highscores = [];
+    try { ratings = JSON.parse(localStorage.getItem(RATING_KEY) || "{}"); } catch (err) {}
+    try { highscores = JSON.parse(localStorage.getItem(HIGHSCORE_KEY) || "[]"); } catch (err) {}
+    var next = cleanBoard({ ratings: ratings, highscores: highscores, catch: {} });
+    Object.keys(PASSWORD_SHA256).forEach(function (name) {
+      try {
+        var raw = localStorage.getItem(catchStorageKey(name));
+        if (!raw) return;
+        var saved = cleanCatch(JSON.parse(raw));
+        if (saved) next.catch[name] = saved;
+      } catch (err) {}
+    });
+    return next;
+  }
+
+  function cacheBoard(snapshot) {
     try {
-      localStorage.setItem(HIGHSCORE_KEY, JSON.stringify(rows));
+      localStorage.setItem(RATING_KEY, JSON.stringify(snapshot.ratings));
+      localStorage.setItem(HIGHSCORE_KEY, JSON.stringify(snapshot.highscores));
+      Object.keys(PASSWORD_SHA256).forEach(function (name) {
+        if (!snapshot.catch[name]) return;
+        localStorage.setItem(catchStorageKey(name), JSON.stringify(snapshot.catch[name]));
+      });
     } catch (err) {}
   }
 
+  function preferCatch(local, remote) {
+    if (!local) return remote || null;
+    if (!remote) return local;
+    if (local.best !== remote.best) return local.best > remote.best ? local : remote;
+    if (local.score !== remote.score) return local.score > remote.score ? local : remote;
+    if (local.lives !== remote.lives) return local.lives < remote.lives ? local : remote;
+    return remote;
+  }
+
+  function mergeBoot(remote, local) {
+    var next = cleanBoard(remote);
+    Object.keys(local.ratings).forEach(function (date) {
+      if (!next.ratings[date]) next.ratings[date] = {};
+      Object.keys(local.ratings[date]).forEach(function (name) {
+        if (!Object.prototype.hasOwnProperty.call(next.ratings[date], name)) {
+          next.ratings[date][name] = local.ratings[date][name];
+        }
+      });
+    });
+    var bestByName = {};
+    next.highscores.forEach(function (row) { bestByName[row.name] = row.best; });
+    local.highscores.forEach(function (row) {
+      if (!Object.prototype.hasOwnProperty.call(bestByName, row.name) || row.best > bestByName[row.name]) {
+        bestByName[row.name] = row.best;
+      }
+    });
+    Object.keys(local.catch).concat(Object.keys(next.catch)).forEach(function (name) {
+      var saved = 0;
+      if (local.catch[name]) saved = Math.max(saved, local.catch[name].best);
+      if (next.catch[name]) saved = Math.max(saved, next.catch[name].best);
+      if (!Object.prototype.hasOwnProperty.call(bestByName, name) || saved > bestByName[name]) {
+        bestByName[name] = saved;
+      }
+    });
+    next.highscores = sortByName(Object.keys(bestByName).map(function (name) {
+      return { name: name, best: bestByName[name] };
+    }));
+    Object.keys(PASSWORD_SHA256).forEach(function (name) {
+      var chosen = preferCatch(local.catch[name], next.catch[name]);
+      if (chosen) next.catch[name] = chosen;
+    });
+    return next;
+  }
+
+  function fetchBoard() {
+    return fetch(BOARD_URL + "?t=" + Date.now(), { cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("board");
+      return res.json();
+    }).then(cleanBoard);
+  }
+
+  function putBoard(snapshot) {
+    return fetch(BOARD_URL, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Bin-Key": BOARD_KEY
+      },
+      body: JSON.stringify(snapshot)
+    }).then(function (res) {
+      if (!res.ok) throw new Error("board");
+    });
+  }
+
+  function publishChange(apply) {
+    pushDepth += 1;
+    boardPush = boardPush.then(function () {
+      return fetchBoard().catch(function () {
+        return cleanBoard(board);
+      }).then(function (remote) {
+        apply(remote);
+        board = remote;
+        cacheBoard(board);
+        return putBoard(board);
+      }).then(function () {
+        paintHighscores();
+        refreshRates();
+      });
+    }).catch(function () {}).then(function () {
+      pushDepth -= 1;
+    });
+  }
+
+  function pullBoard() {
+    if (pushDepth > 0) return Promise.resolve();
+    return fetchBoard().then(function (remote) {
+      var mine = catchStarted && player ? board.catch[player] : null;
+      Object.keys(board.ratings).forEach(function (date) {
+        if (!remote.ratings[date]) remote.ratings[date] = {};
+        Object.keys(board.ratings[date]).forEach(function (name) {
+          if (!Object.prototype.hasOwnProperty.call(remote.ratings[date], name)) {
+            remote.ratings[date][name] = board.ratings[date][name];
+          }
+        });
+      });
+      var bestByName = {};
+      remote.highscores.forEach(function (row) { bestByName[row.name] = row.best; });
+      board.highscores.forEach(function (row) {
+        if (!Object.prototype.hasOwnProperty.call(bestByName, row.name) || row.best > bestByName[row.name]) {
+          bestByName[row.name] = row.best;
+        }
+      });
+      remote.highscores = sortByName(Object.keys(bestByName).map(function (name) {
+        return { name: name, best: bestByName[name] };
+      }));
+      if (mine) remote.catch[player] = mine;
+      board = remote;
+      cacheBoard(board);
+      paintHighscores();
+      refreshRates();
+    }).catch(function () {});
+  }
+
+  function bootBoard() {
+    var local = board;
+    return fetchBoard().then(function (remote) {
+      var merged = mergeBoot(remote, local);
+      if (catchStarted && player && board.catch[player]) merged.catch[player] = board.catch[player];
+      board = merged;
+      cacheBoard(board);
+      paintHighscores();
+      refreshRates();
+      if (!catchStarted && JSON.stringify(remote) !== JSON.stringify(merged)) return putBoard(merged);
+    }).catch(function () {});
+  }
+
+  function readHighscores() {
+    return board.highscores.map(function (row) {
+      return { name: row.name, best: row.best };
+    });
+  }
+
+  function writeHighscores(rows) {
+    board.highscores = cleanBoard({ highscores: rows }).highscores;
+    cacheBoard(board);
+  }
+
   function bestFromCatch(username) {
-    try {
-      var raw = localStorage.getItem(catchStorageKey(username));
-      if (!raw) return null;
-      var data = JSON.parse(raw);
-      return wholeBest(Math.max(Number(data.best) || 0, Number(data.score) || 0));
-    } catch (err) {
-      return null;
-    }
+    var saved = cleanCatch(board.catch[username]);
+    if (!saved) return null;
+    return saved.best;
   }
 
   function rememberBest(username, best) {
@@ -79,6 +289,16 @@
     if (current) current.best = value;
     else rows.push({ name: username, best: value });
     writeHighscores(rows);
+    publishChange(function (next) {
+      var found = false;
+      next.highscores.forEach(function (row) {
+        if (row.name !== username) return;
+        found = true;
+        if (value > row.best) row.best = value;
+      });
+      if (!found) next.highscores.push({ name: username, best: value });
+      next.highscores = sortByName(next.highscores);
+    });
     return true;
   }
 
@@ -541,13 +761,7 @@
   }
 
   function readRatings() {
-    try {
-      var data = JSON.parse(localStorage.getItem(RATING_KEY) || "{}");
-      if (!data || typeof data !== "object" || Array.isArray(data)) return {};
-      return data;
-    } catch (err) {
-      return {};
-    }
+    return board.ratings;
   }
 
   function ratingFor(date, username) {
@@ -562,14 +776,38 @@
   }
 
   function saveRating(date, username, score) {
-    if (!username || !Object.prototype.hasOwnProperty.call(PASSWORD_SHA256, username)) return;
-    if (score < 0 || score > 10) return;
-    var all = readRatings();
-    if (!all[date] || typeof all[date] !== "object" || Array.isArray(all[date])) all[date] = {};
-    all[date][username] = score;
-    try {
-      localStorage.setItem(RATING_KEY, JSON.stringify(all));
-    } catch (err) {}
+    if (!knownUser(username)) return;
+    score = cleanScore(score);
+    if (score == null || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    if (!board.ratings[date]) board.ratings[date] = {};
+    board.ratings[date][username] = score;
+    cacheBoard(board);
+    publishChange(function (next) {
+      if (!next.ratings[date]) next.ratings[date] = {};
+      next.ratings[date][username] = score;
+    });
+  }
+
+  function refreshRates() {
+    document.querySelectorAll(".rate").forEach(function (block) {
+      var date = block.dataset.date;
+      var name = block.dataset.user;
+      if (!date || !name) return;
+      var score = ratingFor(date, name);
+      var figure = block.querySelector(".rate-score");
+      if (figure) figure.textContent = score == null ? "—" : String(score);
+      var track = block.querySelector(".rate-track");
+      if (track) paintRateTrack(track, score);
+      block.querySelectorAll("input[type=radio]").forEach(function (input) {
+        input.checked = score != null && Number(input.value) === score;
+      });
+      if (block.classList.contains("rate--locked")) {
+        block.setAttribute(
+          "aria-label",
+          score == null ? name + " has not rated this yet" : name + " rated this " + score + " out of 10"
+        );
+      }
+    });
   }
 
   function paintRateTrack(track, score) {
@@ -582,6 +820,8 @@
   function buildRate(date, name, title, editable) {
     var score = ratingFor(date, name);
     var block = el("div", editable ? "rate" : "rate rate--locked");
+    block.dataset.date = date;
+    block.dataset.user = name;
     var head = el("div", "rate-head");
     var who = el("span", "rate-name", name);
     if (editable) who.appendChild(el("span", "rate-you", "You"));
@@ -779,6 +1019,7 @@
     if (state.ready) markOpened(date);
     fillDialog(date);
     paint();
+    pullBoard();
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
   }
@@ -928,7 +1169,7 @@
 
   var player = currentUser();
   if (player) claimLegacyScore(player);
-  if (player && !loaderGone) startCatch(player);
+  board = boardFromLocal();
 
   function startCatch(player) {
     var field = document.getElementById("catch-field");
@@ -936,22 +1177,10 @@
     var scoreEl = document.getElementById("catch-now");
     var bestEl = document.getElementById("catch-best");
     if (!field || !cat || !loader) return;
+    catchStarted = true;
 
     function loadSave() {
-      var blank = { best: 0, score: 0, lives: 9 };
-      try {
-        var raw = localStorage.getItem(catchStorageKey(player));
-        if (raw) {
-          var data = JSON.parse(raw);
-          var savedBest = Math.max(0, Number(data.best) || 0);
-          var savedScore = Math.max(0, Number(data.score) || 0);
-          var savedLives = Number(data.lives);
-          if (!(savedLives >= 0 && savedLives <= 9)) savedLives = 9;
-          if (savedScore > savedBest) savedBest = savedScore;
-          return { best: savedBest, score: savedScore, lives: savedLives };
-        }
-      } catch (err) {}
-      return blank;
+      return cleanCatch(board.catch[player]) || { best: 0, score: 0, lives: 9 };
     }
 
     var saved = loadSave();
@@ -962,14 +1191,25 @@
     var spawnIn = 500;
     var running = true;
 
+    var catchSend = 0;
+
     function remember() {
+      if (typeof lives !== "number") return;
+      var saved = {
+        best: best,
+        score: score,
+        lives: Math.max(0, Math.min(9, lives))
+      };
+      board.catch[player] = saved;
       try {
-        localStorage.setItem(catchStorageKey(player), JSON.stringify({
-          best: best,
-          score: score,
-          lives: Math.max(0, Math.min(9, lives))
-        }));
+        localStorage.setItem(catchStorageKey(player), JSON.stringify(saved));
       } catch (err) {}
+      window.clearTimeout(catchSend);
+      catchSend = window.setTimeout(function () {
+        publishChange(function (next) {
+          next.catch[player] = saved;
+        });
+      }, 500);
     }
 
     function showScore() {
@@ -1311,6 +1551,19 @@
   syncWaiting(getNow());
   paintLoader(getNow());
   paintHighscores();
+
+  var gameBooted = false;
+  function beginShared() {
+    paintHighscores();
+    refreshRates();
+    if (gameBooted) return;
+    gameBooted = true;
+    if (player && !loaderGone) startCatch(player);
+  }
+  bootBoard().then(beginShared, beginShared);
+  window.setTimeout(beginShared, 4000);
+  window.setInterval(pullBoard, 12000);
+
   window.setInterval(function () {
     var now = getNow();
     paint();
