@@ -36,5 +36,9 @@ window.RECIPES = {
     title: "Steaks and baked sweet potatoes",
     image: "images/steaks-sweet.jpg",
     imageAlt: "Steaks and baked sweet potatoes"
+  },
+  "2026-12-09": {
+    title: "Probably super market sushi",
+    imageAlt: "Probably super market sushi"
   }
 };
