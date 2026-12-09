@@ -41,5 +41,9 @@ window.RECIPES = {
     title: "Probably super market sushi",
     image: "images/sushi-rolls.jpg",
     imageAlt: "Probably super market sushi"
+  },
+  "2026-12-10": {
+    title: "Improved Khachapuri",
+    imageAlt: "Improved Khachapuri"
   }
 };
