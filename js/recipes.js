@@ -39,6 +39,7 @@ window.RECIPES = {
   },
   "2026-12-09": {
     title: "Probably super market sushi",
+    image: "images/sushi-rolls.jpg",
     imageAlt: "Probably super market sushi"
   }
 };
