@@ -791,6 +791,10 @@
   }
 
   function reviewStats() {
+    var byName = {};
+    Object.keys(PASSWORD_SHA256).forEach(function (name) {
+      byName[name] = { total: 0, count: 0 };
+    });
     var total = 0;
     var count = 0;
     Object.keys(board.ratings).forEach(function (date) {
@@ -800,31 +804,47 @@
         if (!Object.prototype.hasOwnProperty.call(day, name)) return;
         var score = cleanScore(day[name]);
         if (score == null) return;
+        byName[name].total += score;
+        byName[name].count += 1;
         total += score;
         count += 1;
       });
     });
-    if (!count) return null;
-    return { average: total / count, count: count };
+    var people = {};
+    Object.keys(byName).forEach(function (name) {
+      people[name] = byName[name].count ? byName[name].total / byName[name].count : null;
+    });
+    return {
+      people: people,
+      together: count ? total / count : null,
+      count: count
+    };
   }
 
   function formatAverage(value) {
     if (value == null) return "—";
-    return String(Math.round(value * 10) / 10);
+    return String(Math.round((value + Number.EPSILON) * 10) / 10);
   }
 
   function paintAverage() {
     var stats = reviewStats();
-    var text = formatAverage(stats && stats.average);
-    var label = stats
-      ? "Average score " + text + " from " + stats.count + (stats.count === 1 ? " review" : " reviews")
-      : "No reviews yet";
-    document.querySelectorAll(".average").forEach(function (block) {
-      var figure = block.querySelector(".average-score");
-      if (figure) figure.textContent = text;
-      block.setAttribute("aria-label", label);
-      if (block.classList.contains("average--home")) block.hidden = !stats;
+    var block = document.getElementById("home-averages");
+    if (!block) return;
+    var you = currentUser();
+    block.hidden = !stats.count;
+    block.querySelectorAll("li").forEach(function (row) {
+      var who = row.dataset.who;
+      var value = who === "together" ? stats.together : stats.people[who];
+      var figure = row.querySelector(".average-score");
+      if (figure) figure.textContent = formatAverage(value);
+      row.classList.toggle("is-you", who === you);
     });
+    var parts = [];
+    Object.keys(PASSWORD_SHA256).forEach(function (name) {
+      parts.push(name + " " + formatAverage(stats.people[name]));
+    });
+    parts.push("together " + formatAverage(stats.together));
+    block.setAttribute("aria-label", "Average scores. " + parts.join(", "));
   }
 
   function refreshRates() {

@@ -29,7 +29,7 @@
       html.is-signed-in .sign-out { display: inline-block; }
       html.is-locked { overflow: hidden; }
     </style>
-    <link rel="stylesheet" href="css/styles.css?v=average" />
+    <link rel="stylesheet" href="css/styles.css?v=averages" />
     <script>
       (function () {
         try {
@@ -170,13 +170,19 @@
         </p>
         <p class="status" id="status"></p>
         <p class="preview-banner" id="preview-banner" hidden></p>
-        <p class="average average--home" id="home-average" hidden>
-          <span class="average-kicker">Average</span>
-          <strong class="average-score">—</strong>
-        </p>
-        <div class="scores scores--home" id="home-scores" hidden>
-          <p class="scores-kicker" id="home-scores-title">High scores</p>
-          <ol class="scores-list" id="home-scores-list" aria-labelledby="home-scores-title"></ol>
+        <div class="standings">
+          <div class="scores scores--home" id="home-scores" hidden>
+            <p class="scores-kicker" id="home-scores-title">High scores</p>
+            <ol class="scores-list" id="home-scores-list" aria-labelledby="home-scores-title"></ol>
+          </div>
+          <div class="averages" id="home-averages" hidden>
+            <p class="scores-kicker" id="home-averages-title">Averages</p>
+            <ul class="averages-list" aria-labelledby="home-averages-title">
+              <li data-who="bighardsun"><span class="scores-name">bighardsun</span><strong class="average-score">—</strong></li>
+              <li data-who="admin"><span class="scores-name">admin</span><strong class="average-score">—</strong></li>
+              <li data-who="together"><span class="scores-name">together</span><strong class="average-score">—</strong></li>
+            </ul>
+          </div>
         </div>
         <div class="wait-row">
           <button type="button" class="wait-tab" id="wait-tab">While you wait</button>
@@ -283,6 +289,6 @@
       <p class="noscript">This calendar needs JavaScript so the doors know what time it is.</p>
     </noscript>
     <script src="js/recipes.js?v=sushiphoto"></script>
-    <script src="js/calendar.js?v=average"></script>
+    <script src="js/calendar.js?v=averages"></script>
   </body>
 </html>

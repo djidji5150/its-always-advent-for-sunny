@@ -220,44 +220,57 @@ html.is-signed-in .sign-out { display: inline-flex; }
 
 .scores[hidden] { display: none !important; }
 
-.scores--home { margin: 16px auto 0; }
+.scores--home { margin: 0; }
 
-.average {
+.standings {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.4rem 1.75rem;
+  width: min(36rem, 100%);
+  margin: 14px auto 0;
+}
+
+.standings .scores,
+.averages {
+  flex: 1 1 12rem;
+  width: auto;
+  max-width: 16rem;
+}
+
+.averages { text-align: left; }
+.averages[hidden] { display: none !important; }
+
+.averages-list {
+  display: grid;
+  gap: 0.08rem;
+  margin: 0.22rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.averages-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 0.95rem;
+  padding: 0.08rem 0.1rem 0.14rem;
+  border-bottom: 1px solid rgba(240, 211, 148, 0.28);
+  color: #fffaf2;
+  font-size: 0.84rem;
+  line-height: 1.2;
 }
 
-.average[hidden] { display: none !important; }
-
-.average-kicker {
-  margin: 0;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--gold-deep);
-}
+.averages-list li:last-child { border-bottom: 0; }
+.averages-list li.is-you .scores-name { color: #f3d7a1; }
 
 .average-score {
   font-family: Fraunces, Palatino, serif;
-  font-size: 1.8rem;
-  font-weight: 560;
-  line-height: 1;
   font-variant-numeric: tabular-nums;
+  color: #f0d394;
+  font-weight: 560;
 }
-
-.average--home {
-  width: min(16rem, 100%);
-  margin: 14px auto 0;
-  justify-content: center;
-  gap: 0.7rem;
-}
-
-.average--home .average-kicker { color: #f3d7a1; }
-.average--home .average-score { color: #f0d394; font-size: 1.7rem; }
 
 .scores-kicker {
   margin: 0;
