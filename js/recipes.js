@@ -44,6 +44,7 @@ window.RECIPES = {
   },
   "2026-12-10": {
     title: "Improved Khachapuri",
-    imageAlt: "Improved Khachapuri"
+    image: "images/khachapuri-best.jpg",
+    imageAlt: "best khachapuri eveeer"
   }
 };
