@@ -49,6 +49,8 @@ window.RECIPES = {
   },
   "2026-12-11": {
     title: "we are taking a break today",
+    image: "images/take-a-break.jpg",
+    imageAlt: "Take a break",
     pause: true
   }
 };

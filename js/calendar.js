@@ -1007,11 +1007,6 @@
 
     title.textContent = recipe.title.trim();
 
-    if (recipe.pause) {
-      dialog.appendChild(card);
-      return;
-    }
-
     var imageSrc = safeImage(recipe.image);
     if (imageSrc) {
       var image = el("img", "recipe-photo");
@@ -1021,6 +1016,11 @@
         image.remove();
       });
       card.appendChild(image);
+    }
+
+    if (recipe.pause) {
+      dialog.appendChild(card);
+      return;
     }
 
     appendRating(card, date, recipe.title.trim());
