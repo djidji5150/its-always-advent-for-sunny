@@ -46,5 +46,9 @@ window.RECIPES = {
     title: "Improved Khachapuri",
     image: "images/khachapuri-best.jpg",
     imageAlt: "best khachapuri eveeer"
+  },
+  "2026-12-11": {
+    title: "we are taking a break today",
+    pause: true
   }
 };

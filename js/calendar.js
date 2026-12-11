@@ -673,7 +673,9 @@
       if (now.getTime() < unlockAt.getTime()) {
         return "Today’s door opens in " + formatDistance(unlockAt.getTime() - now.getTime()) + ".";
       }
-      if (recipeFor(today)) return "Today’s meal is on the table.";
+      var todayRecipe = recipeFor(today);
+      if (todayRecipe && todayRecipe.pause) return "We are taking a break today.";
+      if (todayRecipe) return "Today’s meal is on the table.";
       return "Today’s door is open. The recipe is on its way.";
     }
     if (now.getTime() >= lastUnlock.getTime()) return "The calendar is complete. Every door stays open.";
@@ -698,10 +700,13 @@
       button.querySelector(".door-state").textContent = state.label;
       var name = formatWhen(date);
       var theme = date === MAGIC_DAY ? ", Harry Potter Christmas" : "";
+      var dayRecipe = recipeFor(date);
       var detail = state.unlocked
-        ? state.ready
-          ? " Open the recipe."
-          : " The recipe is on its way."
+        ? dayRecipe && dayRecipe.pause
+          ? " " + dayRecipe.title.trim() + "."
+          : state.ready
+            ? " Open the recipe."
+            : " The recipe is on its way."
         : " Opens at 8:00.";
       button.setAttribute("aria-label", name + theme + ". " + state.label + "." + detail);
     });
@@ -1001,6 +1006,11 @@
     }
 
     title.textContent = recipe.title.trim();
+
+    if (recipe.pause) {
+      dialog.appendChild(card);
+      return;
+    }
 
     var imageSrc = safeImage(recipe.image);
     if (imageSrc) {
