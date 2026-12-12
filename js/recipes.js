@@ -54,7 +54,7 @@ window.RECIPES = {
     pause: true
   },
   "2026-12-12": {
-    title: "look slike we are still taking a break",
+    title: "looks like we are still taking a break",
     image: "images/kitchen-closed.jpg",
     imageAlt: "Kitchen closed",
     pause: true
