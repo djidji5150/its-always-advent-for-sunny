@@ -674,7 +674,11 @@
         return "Today’s door opens in " + formatDistance(unlockAt.getTime() - now.getTime()) + ".";
       }
       var todayRecipe = recipeFor(today);
-      if (todayRecipe && todayRecipe.pause) return "We are taking a break today.";
+      if (todayRecipe && todayRecipe.pause) {
+        var pauseLine = todayRecipe.title.trim();
+        var paused = pauseLine.charAt(0).toUpperCase() + pauseLine.slice(1);
+        return /[.!?]$/.test(paused) ? paused : paused + ".";
+      }
       if (todayRecipe) return "Today’s meal is on the table.";
       return "Today’s door is open. The recipe is on its way.";
     }
