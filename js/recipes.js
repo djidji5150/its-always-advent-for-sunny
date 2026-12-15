@@ -63,5 +63,12 @@ window.RECIPES = {
     title: "Mom's stew and take out",
     note: "unfortunately no pictures were taken that day",
     imageAlt: "Mom's stew and take out"
+  },
+  "2026-12-14": {
+    title: "crossiants and sushi",
+    images: [
+      { src: "images/croissant-plate.jpg", alt: "Crossiant" },
+      { src: "images/sushi-coke.jpg", alt: "Sushi" }
+    ]
   }
 };

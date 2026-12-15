@@ -964,6 +964,22 @@
     return "";
   }
 
+  function recipePictures(recipe) {
+    var pictures = [];
+    function add(src, alt) {
+      var safe = safeImage(src);
+      if (safe) pictures.push({ src: safe, alt: typeof alt === "string" ? alt.trim() : "" });
+    }
+    if (Array.isArray(recipe.images)) {
+      recipe.images.forEach(function (item) {
+        if (typeof item === "string") add(item, "");
+        else if (item && typeof item === "object") add(item.src, item.alt);
+      });
+    }
+    if (!pictures.length) add(recipe.image, recipe.imageAlt);
+    return pictures;
+  }
+
   function fillDialog(date) {
     var magic = date === MAGIC_DAY;
     var recipe = recipeFor(date);
@@ -1015,16 +1031,15 @@
       card.appendChild(el("p", "note", recipe.note.trim()));
     }
 
-    var imageSrc = safeImage(recipe.image);
-    if (imageSrc) {
+    recipePictures(recipe).forEach(function (picture) {
       var image = el("img", "recipe-photo");
-      image.src = imageSrc;
-      image.alt = typeof recipe.imageAlt === "string" && recipe.imageAlt.trim() ? recipe.imageAlt.trim() : recipe.title.trim();
+      image.src = picture.src;
+      image.alt = picture.alt || recipe.title.trim();
       image.addEventListener("error", function () {
         image.remove();
       });
       card.appendChild(image);
-    }
+    });
 
     if (recipe.pause) {
       dialog.appendChild(card);
