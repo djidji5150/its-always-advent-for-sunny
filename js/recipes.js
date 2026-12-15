@@ -58,5 +58,9 @@ window.RECIPES = {
     image: "images/kitchen-closed.jpg",
     imageAlt: "Kitchen closed",
     pause: true
+  },
+  "2026-12-13": {
+    title: "Mom's stew and take out",
+    imageAlt: "Mom's stew and take out"
   }
 };
