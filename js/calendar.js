@@ -964,6 +964,14 @@
     return "";
   }
 
+  function youtubeEmbed(src) {
+    if (typeof src !== "string") return "";
+    var match = src.trim().match(
+      /^https:\/\/(?:www\.)?(?:youtube\.com\/(?:shorts\/|embed\/|watch\?v=)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#/].*)?$/i
+    );
+    return match ? "https://www.youtube.com/embed/" + match[1] : "";
+  }
+
   function recipePictures(recipe) {
     var pictures = [];
     function add(src, alt) {
@@ -1040,6 +1048,20 @@
       });
       card.appendChild(image);
     });
+
+    var embed = youtubeEmbed(recipe.video);
+    if (embed) {
+      var frame = el("iframe", "recipe-video");
+      frame.src = embed;
+      frame.title = recipe.title.trim();
+      frame.setAttribute(
+        "allow",
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      );
+      frame.setAttribute("allowfullscreen", "");
+      frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      card.appendChild(frame);
+    }
 
     if (recipe.pause) {
       dialog.appendChild(card);

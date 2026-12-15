@@ -76,5 +76,9 @@ window.RECIPES = {
     image: "images/kitchen-closed.jpg",
     imageAlt: "Kitchen closed",
     pause: true
+  },
+  "2026-12-16": {
+    title: "a riba neka",
+    video: "https://www.youtube.com/shorts/shxfdhNCv9c"
   }
 };
