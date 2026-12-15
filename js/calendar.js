@@ -1011,6 +1011,10 @@
 
     title.textContent = recipe.title.trim();
 
+    if (typeof recipe.note === "string" && recipe.note.trim()) {
+      card.appendChild(el("p", "note", recipe.note.trim()));
+    }
+
     var imageSrc = safeImage(recipe.image);
     if (imageSrc) {
       var image = el("img", "recipe-photo");
@@ -1028,10 +1032,6 @@
     }
 
     appendRating(card, date, recipe.title.trim());
-
-    if (typeof recipe.note === "string" && recipe.note.trim()) {
-      card.appendChild(el("p", "note", recipe.note.trim()));
-    }
 
     var serves = typeof recipe.serves === "string" ? recipe.serves.trim() : "";
     var time = typeof recipe.time === "string" ? recipe.time.trim() : "";

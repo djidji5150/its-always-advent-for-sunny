@@ -61,6 +61,7 @@ window.RECIPES = {
   },
   "2026-12-13": {
     title: "Mom's stew and take out",
+    note: "unfortunately no pictures were taken that day",
     imageAlt: "Mom's stew and take out"
   }
 };
