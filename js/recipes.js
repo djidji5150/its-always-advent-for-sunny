@@ -70,5 +70,11 @@ window.RECIPES = {
       { src: "images/croissant-plate.jpg", alt: "Crossiant" },
       { src: "images/sushi-coke.jpg", alt: "Sushi" }
     ]
+  },
+  "2026-12-15": {
+    title: "sorry we are closed",
+    image: "images/kitchen-closed.jpg",
+    imageAlt: "Kitchen closed",
+    pause: true
   }
 };
