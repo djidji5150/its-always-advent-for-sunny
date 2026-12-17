@@ -80,5 +80,9 @@ window.RECIPES = {
   "2026-12-16": {
     title: "a riba neka",
     video: "https://www.youtube.com/shorts/shxfdhNCv9c"
+  },
+  "2026-12-17": {
+    title: "We shall see",
+    imageAlt: "We shall see"
   }
 };
