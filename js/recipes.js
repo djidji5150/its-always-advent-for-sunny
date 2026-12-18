@@ -84,5 +84,16 @@ window.RECIPES = {
   "2026-12-17": {
     title: "We shall see",
     imageAlt: "We shall see"
+  },
+  "2026-12-18": {
+    title: "we are on a break today",
+    image: "images/kitchen-closed.jpg",
+    imageAlt: "Kitchen closed",
+    pause: true
+  },
+  "2026-12-19": {
+    title: "healthy burritos",
+    image: "images/healthy-burritos.jpg",
+    imageAlt: "Healthy burritos"
   }
 };
