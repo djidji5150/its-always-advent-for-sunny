@@ -95,5 +95,11 @@ window.RECIPES = {
     title: "healthy burritos",
     image: "images/burritos-spread.jpg",
     imageAlt: "Healthy burritos"
+  },
+  "2026-12-20": {
+    title: "sorry we are at the movies",
+    image: "images/movies-doomsday.jpg",
+    imageAlt: "A movie theater showing a green and gold armored figure",
+    pause: true
   }
 };
