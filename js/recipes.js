@@ -98,8 +98,8 @@ window.RECIPES = {
   },
   "2026-12-20": {
     title: "sorry we are at the movies",
-    image: "images/movies-doomsday.jpg",
-    imageAlt: "A movie theater showing a green and gold armored figure",
+    image: "images/doomsday-logo.jpg",
+    imageAlt: "DOOMSDAY",
     pause: true
   }
 };
