@@ -93,7 +93,7 @@ window.RECIPES = {
   },
   "2026-12-19": {
     title: "healthy burritos",
-    image: "images/healthy-burritos.jpg",
+    image: "images/burritos-spread.jpg",
     imageAlt: "Healthy burritos"
   }
 };
